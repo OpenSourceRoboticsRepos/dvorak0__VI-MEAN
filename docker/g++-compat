@@ -1,0 +1,10 @@
+#!/bin/bash
+# Compiler wrapper used as CMAKE_CXX_COMPILER for the catkin workspace:
+#  - drop -march=native (camera_model) to keep Eigen alignment consistent across packages
+#  - force C++14 (PCL 1.10 / Noetic headers; the packages hard-code -std=c++11 / c++0x)
+#  - add OpenCV 4 include dir + OpenCV 2.4 shims and force-include the C-API constants
+args=()
+for a in "$@"; do
+  case "$a" in -march=native|-std=c++11|-std=c++0x) ;; *) args+=("$a");; esac
+done
+exec /usr/bin/g++ "${args[@]}" -std=c++14 -I/opt/compat -I/usr/include/opencv4 -include /opt/compat/cv_compat.h
